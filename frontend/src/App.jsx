@@ -5,7 +5,7 @@ import TaskForm from './components/TaskForm';
 import TaskList from './components/TaskList';
 import './index.css';
 
-const API_URL = 'http://localhost:5000/api/tasks';
+const API_URL = 'https://to-do-eeks.onrender.com/api/tasks';
 
 function App() {
   const [tasks, setTasks] = useState([]);
