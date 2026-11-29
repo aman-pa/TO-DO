@@ -2,7 +2,9 @@ import TaskItem from './TaskItem';
 import { ListTodo } from 'lucide-react';
 
 const TaskList = ({ tasks, toggleComplete, deleteTask, editTask }) => {
-  if (tasks.length === 0) {
+  const safeTasks = Array.isArray(tasks) ? tasks : [];
+
+  if (safeTasks.length === 0) {
     return (
       <div className="empty-state">
         <ListTodo size={48} opacity={0.5} />
@@ -13,7 +15,7 @@ const TaskList = ({ tasks, toggleComplete, deleteTask, editTask }) => {
 
   return (
     <div className="task-list">
-      {tasks.map((task) => (
+      {safeTasks.map((task) => (
         <TaskItem
           key={task._id}
           task={task}

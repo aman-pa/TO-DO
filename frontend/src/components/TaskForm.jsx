@@ -4,14 +4,23 @@ import { PlusCircle } from 'lucide-react';
 const TaskForm = ({ addTask }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (!title.trim() || submitting) return;
 
-    addTask({ title, description });
-    setTitle('');
-    setDescription('');
+    setSubmitting(true);
+    const created = await addTask({
+      title: title.trim(),
+      description: description.trim(),
+    });
+    setSubmitting(false);
+
+    if (created) {
+      setTitle('');
+      setDescription('');
+    }
   };
 
   return (
@@ -22,6 +31,7 @@ const TaskForm = ({ addTask }) => {
           placeholder="What needs to be done?"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
+          disabled={submitting}
           required
         />
       </div>
@@ -30,12 +40,18 @@ const TaskForm = ({ addTask }) => {
           placeholder="Add a description (optional)"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
+          disabled={submitting}
           rows={2}
         />
       </div>
-      <button type="submit" className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>
+      <button
+        type="submit"
+        className="btn btn-primary"
+        style={{ alignSelf: 'flex-start' }}
+        disabled={submitting}
+      >
         <PlusCircle size={20} />
-        Add Task
+        {submitting ? 'Adding...' : 'Add Task'}
       </button>
     </form>
   );
