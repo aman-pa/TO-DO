@@ -24,7 +24,7 @@ app.get('/', (req, res) => {
   });
 });
 
-app.get('/health', async (req, res) => {
+const healthHandler = async (req, res) => {
   if (!getDbStatus().dbConnected) {
     try {
       await connectToDatabase();
@@ -38,10 +38,14 @@ app.get('/health', async (req, res) => {
     status: status.dbConnected ? 'ok' : 'degraded',
     ...status,
   });
-});
+};
 
-// Routes
+app.get('/health', healthHandler);
+app.get('/api/health', healthHandler);
+
+// Routes (mount both /api/tasks and /tasks in case a proxy/service strips /api)
 app.use('/api/tasks', taskRoutes);
+app.use('/tasks', taskRoutes);
 
 const startWithRetry = () => {
   connectToDatabase()
