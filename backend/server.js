@@ -1,23 +1,14 @@
 const express = require('express');
-const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const taskRoutes = require('./routes/taskRoutes');
+const { connectToDatabase, getDbStatus } = require('./db');
 
 // Load environment variables
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-const rawMongoUri = (process.env.MONGO_URI || '').trim().replace(/^['"]|['"]$/g, '');
-const MONGO_URI = rawMongoUri || 'mongodb://127.0.0.1:27017/todo-app';
-
-let lastDbError = null;
-
-const sanitizeDbError = (err) => {
-  if (!err?.message) return 'Unknown database connection error';
-  return err.message.replace(/mongodb(\+srv)?:\/\/[^\s]+/gi, '[redacted-uri]');
-};
 
 // Middleware
 app.use(cors());
@@ -25,54 +16,49 @@ app.use(express.json());
 
 // Health check routes
 app.get('/', (req, res) => {
+  const status = getDbStatus();
   res.json({
     status: 'ok',
     service: 'todo-api',
-    dbConnected: mongoose.connection.readyState === 1,
+    dbConnected: status.dbConnected,
   });
 });
 
-app.get('/health', (req, res) => {
-  const isConnected = mongoose.connection.readyState === 1;
-  res.status(isConnected ? 200 : 503).json({
-    status: isConnected ? 'ok' : 'degraded',
-    dbConnected: isConnected,
-    mongoUriConfigured: Boolean(rawMongoUri),
-    dbError: isConnected ? null : lastDbError,
+app.get('/health', async (req, res) => {
+  if (!getDbStatus().dbConnected) {
+    try {
+      await connectToDatabase();
+    } catch {
+      // Status will reflect the latest connection error below
+    }
+  }
+
+  const status = getDbStatus();
+  res.status(status.dbConnected ? 200 : 503).json({
+    status: status.dbConnected ? 'ok' : 'degraded',
+    ...status,
   });
 });
 
 // Routes
 app.use('/api/tasks', taskRoutes);
 
-mongoose.connection.on('connected', () => {
-  lastDbError = null;
-});
-
-mongoose.connection.on('error', (err) => {
-  lastDbError = sanitizeDbError(err);
-});
-
-const connectWithRetry = () => {
-  if (!rawMongoUri) {
-    lastDbError = 'MONGO_URI environment variable is not set';
-    console.warn('MONGO_URI is not set; falling back to local MongoDB URI.');
-  }
-
-  mongoose
-    .connect(MONGO_URI, { serverSelectionTimeoutMS: 10000 })
+const startWithRetry = () => {
+  connectToDatabase()
     .then(() => {
-      lastDbError = null;
       console.log('Connected to MongoDB');
     })
     .catch((err) => {
-      lastDbError = sanitizeDbError(err);
-      console.error('Failed to connect to MongoDB. Retrying in 5s...', lastDbError);
-      setTimeout(connectWithRetry, 5000);
+      console.error('Failed to connect to MongoDB. Retrying in 5s...', err.message);
+      setTimeout(startWithRetry, 5000);
     });
 };
 
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-  connectWithRetry();
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+    startWithRetry();
+  });
+}
+
+module.exports = app;

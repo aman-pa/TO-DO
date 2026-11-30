@@ -1,84 +1,49 @@
-Live link:-https://to-do-82e3.onrender.com
 # MERN Stack To-Do Application
 
-A modern, fully functional task management application built with the MERN stack (MongoDB, Express.js, React, Node.js). This project is designed with a clean architecture separating the frontend and backend, and features a premium glassmorphism UI.
+A full-stack task management application built with the MERN stack (MongoDB, Express.js, React, Node.js), ready to deploy directly to **Vercel** from a single repository.
 
-## ✨ Features
+## Features
 
-- **Full CRUD Functionality**: Create, Read, Update, and Delete tasks seamlessly.
-- **Premium UI**: Modern dark-themed design with a glassmorphism aesthetic, dynamic gradients, and smooth micro-animations.
-- **Responsive Layout**: Designed to work beautifully on both desktop and mobile devices.
-- **Clean Architecture**: Strictly separated frontend (React + Vite) and backend (Express + Node.js) codebases.
-- **Real-time State Management**: Instant UI updates and API synchronization.
+- **Full Task Details Saved in MongoDB**: Title, description, priority (`low`, `medium`, `high`), category, due date, completion status, `completedAt`, and `createdAt`/`updatedAt` timestamps.
+- **Complete CRUD**: Create, read, inline-edit all details, toggle completion, delete individual tasks, and clear all completed tasks.
+- **Search & Filters**: Live search across titles, descriptions, and categories, plus status (`All`, `Active`, `Completed`) and priority filters with live task counters.
+- **Vercel Serverless + Traditional Node Ready**: Works out of the box on Vercel (`api/index.js` + `vercel.json`), Render, or local Node.js.
 
-## 🛠️ Technology Stack
+## Technology Stack
 
-**Frontend:**
-- React (bootstrapped with Vite)
-- Vanilla CSS (CSS Variables, Flexbox, Animations)
-- Axios (HTTP client)
-- Lucide React (Icons)
+- **Frontend**: React 19, Vite, Axios, Lucide React, CSS
+- **Backend**: Node.js, Express 5, Mongoose 9, MongoDB Atlas, dotenv, cors
 
-**Backend:**
-- Node.js
-- Express.js
-- MongoDB (with Mongoose)
-- dotenv & cors
+## Deploying on Vercel (Recommended)
 
-## 🚀 Getting Started
+1. Import this repository (`aman-pa/TO-DO`) into [Vercel](https://vercel.com/new).
+2. Leave **Root Directory** as `./` (the repo root `vercel.json` builds `frontend/` and deploys `api/index.js` backed by `backend/`).
+3. Under **Environment Variables**, add:
+   - `MONGO_URI` = your MongoDB Atlas connection string (`mongodb+srv://<username>:<password>@<cluster>.mongodb.net/todo-app?retryWrites=true&w=majority`)
+4. Make sure MongoDB Atlas **Network Access** allows `0.0.0.0/0` and your **Database Access** user password matches `MONGO_URI`.
+5. Click **Deploy**.
 
-To run this project locally, follow these steps:
+## Running Locally
 
-### Prerequisites
-- [Node.js](https://nodejs.org/) installed on your machine.
-- A running [MongoDB](https://www.mongodb.com/) instance (local or Atlas).
-
-### 1. Clone the repository
-```bash
-git clone <your-repository-url>
-cd <your-repository-folder>
-```
-
-### 2. Backend Setup
-Navigate into the `backend` directory, install dependencies, and start the server:
+### 1. Backend Setup
 ```bash
 cd backend
 npm install
-
-# Start the development server (runs on http://localhost:5000)
+```
+Create `backend/.env` with:
+```env
+MONGO_URI=mongodb://127.0.0.1:27017/todo-app
+PORT=5000
+```
+Start the backend:
+```bash
 npm run dev
 ```
-*Note: Ensure your MongoDB is running locally on `mongodb://127.0.0.1:27017/todo-app`, or provide a `MONGO_URI` in the backend's `.env` file.*
 
-### 3. Frontend Setup
-Open a new terminal window, navigate into the `frontend` directory, install dependencies, and start the Vite dev server:
+### 2. Frontend Setup
 ```bash
 cd frontend
 npm install
-
-# Start the frontend app (runs on http://localhost:5173)
 npm run dev
 ```
-
-## 📂 Folder Structure
-
-```
-.
-├── backend/                  # Express.js REST API
-│   ├── models/               # Mongoose schemas (Task.js)
-│   ├── routes/               # API endpoints (taskRoutes.js)
-│   ├── server.js             # Entry point & DB connection
-│   └── .env                  # Environment variables
-│
-└── frontend/                 # React UI (Vite)
-    ├── src/
-    │   ├── components/       # Reusable UI components
-    │   ├── App.jsx           # Main application layout & state
-    │   ├── main.jsx          # React DOM rendering
-    │   └── index.css         # Global styles & design system
-    └── package.json          # Frontend dependencies
-```
-
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome! Feel free to check the issues page.
+The Vite dev server proxies `/api` and `/health` requests to `http://localhost:5000`.
